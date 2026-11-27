@@ -1,7 +1,7 @@
 # A World in a Grain of Sand: From Impermanence to Letting Go
 This is an interactive sand mandala visualization webpage and a proposal for a six-session participatory art therapy program by Sally Hsiao.
 
-[**Visit the live website →**] (https://sallyhsiao.github.io/A-world-in-a-grain-of-sand/)
+**Visit the live website →** https://sallyhsiao.github.io/A-world-in-a-grain-of-sand/
 
 ## The project
 
