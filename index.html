@@ -1,0 +1,1381 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>A World in a Grain of Sand | Participatory Art Therapy Program</title>
+<style>
+    :root {
+      --paper: #f8f1e6;
+      --paper-deep: #eadcc8;
+      --ink: #263238;
+      --muted: #6d665f;
+      --line: rgba(120, 96, 66, 0.18);
+      --gold: #d7a32e;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      width: 100%;
+      min-height: 100%;
+      margin: 0;
+      overflow-x: hidden;
+      background: radial-gradient(circle at 50% 42%, #fffaf1 0%, var(--paper) 54%, #eee1cf 100%);
+      color: var(--ink);
+      font-family: "PingFang SC", "Noto Sans CJK SC", "Microsoft YaHei", Arial, sans-serif;
+    }
+
+    .hero {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      min-height: 560px;
+      overflow: hidden;
+    }
+
+    canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .panel {
+      position: absolute;
+      left: clamp(18px, 3vw, 42px);
+      top: clamp(18px, 3vw, 38px);
+      width: min(560px, calc(100vw - 36px));
+      padding: 0;
+      pointer-events: none;
+    }
+
+    h1 {
+      margin: 0 0 12px;
+      color: #1f2d2f;
+      font-family: "Songti SC", "STSong", "Noto Serif CJK SC", serif;
+      font-size: clamp(25px, 3.7vw, 48px);
+      font-weight: 700;
+      letter-spacing: 0;
+      line-height: 1.16;
+    }
+
+    .main-title {
+      display: block;
+      white-space: nowrap;
+    }
+
+    .title-note {
+      display: block;
+      margin-top: 8px;
+      color: #4d463f;
+      font-family: "PingFang SC", "Noto Sans CJK SC", "Microsoft YaHei", Arial, sans-serif;
+      font-size: clamp(13px, 1.45vw, 17px);
+      font-weight: 500;
+      line-height: 1.6;
+    }
+
+    .subtitle {
+      margin: 0 0 18px;
+      max-width: 34em;
+      color: var(--muted);
+      font-size: clamp(13px, 1.55vw, 16px);
+      line-height: 1.7;
+    }
+
+    .status {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 32px;
+      padding: 5px 10px;
+      border: 1px solid rgba(130, 105, 70, 0.2);
+      border-radius: 8px;
+      background: rgba(255, 250, 241, 0.68);
+      color: #4d463f;
+      font-size: 13px;
+      backdrop-filter: blur(8px);
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--gold);
+      box-shadow: 0 0 0 4px rgba(215, 163, 46, 0.14);
+    }
+
+    .controls {
+      position: absolute;
+      left: 50%;
+      bottom: clamp(18px, 4vh, 34px);
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      max-width: calc(100vw - 28px);
+      padding: 8px;
+      border: 1px solid rgba(127, 102, 70, 0.18);
+      border-radius: 8px;
+      background: rgba(255, 250, 241, 0.78);
+      box-shadow: 0 12px 28px rgba(88, 66, 38, 0.14);
+      backdrop-filter: blur(12px);
+    }
+
+    button {
+      min-width: 72px;
+      height: 36px;
+      border: 1px solid rgba(82, 70, 54, 0.18);
+      border-radius: 7px;
+      background: #fffaf1;
+      color: #2e3838;
+      font: inherit;
+      font-size: 14px;
+      cursor: pointer;
+      transition: transform 140ms ease, background 140ms ease, border-color 140ms ease;
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+      background: #fff;
+      border-color: rgba(82, 70, 54, 0.35);
+    }
+
+    button.primary {
+      background: #283f46;
+      border-color: #283f46;
+      color: #fffaf1;
+    }
+
+    .meter {
+      position: absolute;
+      right: clamp(18px, 3vw, 42px);
+      top: clamp(18px, 3vw, 38px);
+      width: min(280px, calc(100vw - 36px));
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.5;
+      text-align: right;
+      pointer-events: none;
+    }
+
+    .bar {
+      height: 4px;
+      margin-top: 9px;
+      overflow: hidden;
+      border-radius: 999px;
+      background: rgba(66, 51, 35, 0.13);
+    }
+
+    .bar span {
+      display: block;
+      width: 0%;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, #3f7651, #d6a427, #c64b34, #315e83);
+      transition: width 160ms linear;
+    }
+
+    @media (max-width: 760px) {
+      main {
+        min-height: 620px;
+      }
+
+      .panel {
+        top: 16px;
+        width: min(340px, calc(100vw - 36px));
+      }
+
+      .main-title {
+        white-space: normal;
+      }
+
+      .meter {
+        top: auto;
+        right: auto;
+        left: 18px;
+        bottom: 82px;
+        text-align: left;
+      }
+
+      .controls {
+        width: calc(100vw - 28px);
+        justify-content: center;
+        flex-wrap: wrap;
+      }
+
+      button {
+        flex: 1 1 80px;
+      }
+    }
+
+    .content {
+      position: relative;
+      z-index: 2;
+      background:
+        radial-gradient(circle at 12% 0%, rgba(215, 163, 46, 0.1), transparent 30%),
+        linear-gradient(180deg, rgba(248, 241, 230, 0.92), #fffaf1 24%, #f6eddf 100%);
+      border-top: 1px solid rgba(127, 102, 70, 0.15);
+    }
+
+    .section {
+      width: min(1080px, calc(100vw - 40px));
+      margin: 0 auto;
+      padding: 0;
+    }
+
+    .content {
+      --section-gap: clamp(40px, 5.5vw, 66px);
+      padding-top: var(--section-gap);
+    }
+
+    .content > .section + .section {
+      margin-top: var(--section-gap);
+    }
+
+    .recognition {
+      display: grid;
+      grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
+      align-items: start;
+      gap: clamp(16px, 2.5vw, 28px);
+    }
+
+    .recognition h2 { font-size: clamp(28px, 3.2vw, 38px); margin-bottom: 8px; }
+    .recognition h2 span {
+      padding-inline: .12em;
+      background: linear-gradient(transparent 56%, #d7a62f80 56%, #d7a62f80 94%, transparent 94%);
+      box-decoration-break: clone;
+      -webkit-box-decoration-break: clone;
+    }
+    .recognition h3 { margin: 0; font-size: 14px; line-height: 1.4; }
+    .recognition p { max-width: 74ch; line-height: 1.5; margin: 0 0 10px; }
+    .recognition-quote {
+      margin: 6px 0 0;
+      font-size: clamp(15px, 1.5vw, 16px);
+      padding: 10px 14px;
+      border-inline-start: 3px solid #aa823e;
+      background: #aa823e13;
+    }
+    .recognition-quote p:not(.recognition-credit) {
+      font-family: "Songti SC", "STSong", "Noto Serif CJK SC", serif;
+      font-style: italic;
+    }
+    .recognition-quote p:last-child { margin-bottom: 0; }
+    .recognition-credit { color: var(--muted); font-size: .9rem; }
+    .award-announcement { margin: 0; min-width: 0; }
+    .award-announcement a { display: block; }
+    .award-announcement img {
+      display: block;
+      width: 100%;
+      height: auto;
+      border: 1px solid #5a462d2e;
+      border-radius: 8px;
+      box-sizing: border-box;
+    }
+    @media (max-width: 900px) {
+      .recognition { grid-template-columns: 1fr; }
+    }
+
+    .eyebrow {
+      margin: 0 0 10px;
+      color: #a9741f;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+    }
+
+    h2 {
+      margin: 0 0 20px;
+      color: #243437;
+      font-family: "Songti SC", "STSong", "Noto Serif CJK SC", serif;
+      font-size: clamp(26px, 3vw, 38px);
+      line-height: 1.25;
+      letter-spacing: 0;
+    }
+
+    .lead-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(270px, 0.85fr);
+      gap: clamp(24px, 4vw, 54px);
+      align-items: start;
+    }
+
+    .prose p {
+      margin: 0 0 16px;
+      color: #4d463f;
+      font-size: 16px;
+      line-height: 1.95;
+      text-align: justify;
+    }
+
+    .join-card {
+      padding: 22px;
+      border: 1px solid rgba(127, 102, 70, 0.18);
+      border-radius: 8px;
+      background: rgba(255, 250, 241, 0.72);
+      box-shadow: 0 18px 44px rgba(82, 59, 34, 0.1);
+    }
+
+    .join-card h3 {
+      margin: 0 0 18px;
+      color: #273a3d;
+      font-size: 22px;
+      line-height: 1.3;
+    }
+
+    .join-item {
+      padding: 14px 0;
+      border-top: 1px solid rgba(127, 102, 70, 0.14);
+    }
+
+    .join-label {
+      display: block;
+      margin-bottom: 6px;
+      color: #9a6b20;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .join-item p {
+      margin: 0;
+      color: #4d463f;
+      font-size: 15px;
+      line-height: 1.75;
+    }
+
+    .flow-head {
+      display: grid;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .flow-head h2 { margin-bottom: 0; }
+
+    .flow-description {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.7;
+      text-align: left;
+      text-wrap: pretty;
+    }
+
+    .flow-table-wrap {
+      overflow-x: auto;
+      border: 1px solid rgba(90, 70, 45, 0.18);
+      border-radius: 8px;
+      background: rgba(255, 250, 241, 0.7);
+      box-shadow: 0 16px 38px rgba(82, 59, 34, 0.1);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 860px;
+    }
+
+    th,
+    td {
+      border-bottom: 1px solid rgba(90, 70, 45, 0.18);
+      border-right: 1px solid rgba(90, 70, 45, 0.12);
+      vertical-align: top;
+    }
+
+    th:last-child,
+    td:last-child {
+      border-right: 0;
+    }
+
+    tr:last-child td {
+      border-bottom: 0;
+    }
+
+    th {
+      padding: 13px 14px;
+      background: rgba(231, 218, 198, 0.72);
+      color: #25383a;
+      font-size: 15px;
+      text-align: left;
+    }
+
+    td {
+      padding: 14px;
+      color: #4d463f;
+      font-size: 14px;
+      line-height: 1.65;
+    }
+
+    td.session {
+      width: 110px;
+      color: #273a3d;
+      font-weight: 700;
+      text-align: center;
+      vertical-align: middle;
+      background: rgba(246, 237, 223, 0.76);
+    }
+
+    .flow-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .flow-list li {
+      position: relative;
+      margin: 0 0 8px;
+      padding-left: 18px;
+    }
+
+    .flow-list li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0.72em;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--gold);
+    }
+
+    footer {
+      width: min(1080px, calc(100vw - 40px));
+      margin: 0 auto;
+      padding: 24px 0 38px;
+      border-top: 1px solid rgba(127, 102, 70, 0.16);
+      color: #746b62;
+      font-size: 12px;
+      line-height: 1.7;
+      text-align: center;
+    }
+
+    footer p {
+      margin: 0;
+    }
+
+    @media (max-width: 820px) {
+      .lead-grid {
+        grid-template-columns: 1fr;
+      }
+
+    }
+
+    @media (max-width: 620px) {
+      .section {
+        width: min(100vw - 28px, 1080px);
+      }
+
+      .prose p {
+        font-size: 15px;
+        line-height: 1.85;
+        text-align: left;
+      }
+
+      table,
+      thead,
+      tbody,
+      tr,
+      th,
+      td {
+        display: block;
+        min-width: 0;
+      }
+
+      thead {
+        display: none;
+      }
+
+      tr {
+        border-bottom: 1px solid rgba(90, 70, 45, 0.18);
+      }
+
+      tr:last-child {
+        border-bottom: 0;
+      }
+
+      td {
+        border-right: 0;
+        border-bottom: 0;
+      }
+
+      td.session {
+        width: auto;
+        text-align: left;
+        padding-bottom: 6px;
+      }
+
+      td[data-label]::before {
+        content: attr(data-label);
+        display: block;
+        margin-bottom: 6px;
+        color: #9a6b20;
+        font-size: 12px;
+        font-weight: 700;
+      }
+    }
+  </style>
+<style>
+.language-toggle { position:fixed; z-index:10; right:clamp(18px,3vw,42px); top:18px; padding:0 16px; box-shadow:0 4px 20px #58422618; }
+button:focus-visible { outline:3px solid #315f86; outline-offset:3px; }
+.meter { top:72px; }
+html[lang="en"] .panel { width:min(560px,calc(100vw - 36px)); }
+html[lang="en"] .main-title { white-space:normal; font-size:clamp(28px,3.4vw,44px); }
+.panel .subtitle { white-space: pre-line; }
+
+.citation { margin-inline-start: .15em; line-height: 0; }
+.citation a, .references a { color: #315f86; }
+.references ol { padding-inline-start: 1.6em; line-height: 1.65; }
+.references li + li { margin-top: .45em; }
+.validation-statement { color: #c94d35; text-align: center; font-style: italic; line-height: 1.7; }
+.detail-section p { max-width: 72ch; line-height: 1.75; }
+.rationale {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+  align-items: start;
+  gap: clamp(20px, 5vw, 64px);
+}
+.rationale figure { margin: 0; }
+.rationale img { display: block; width: 100%; height: auto; border-radius: 8px; }
+.rationale figcaption { margin-top: 8px; color: var(--muted); font-size: .875rem; line-height: 1.5; }
+.mapping-table { margin-top: 18px; }
+.mapping-table table { min-width: 560px; }
+.mapping-table thead th:first-child { width: 18%; }
+.mapping-table thead th:nth-child(2) { width: 46%; }
+.creative-row { background: #aa823e13; }
+[aria-labelledby="dialogue-title"].detail-section > p { max-width: none; }
+[aria-labelledby="dialogue-title"].detail-section > h3 { margin: 16px 0 6px; }
+.design-principles {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12px;
+  list-style: none;
+  padding: 0;
+  margin: 12px 0 0;
+}
+.design-principles li {
+  padding: 14px;
+  border: 1px solid #5a462d2e;
+  border-radius: 8px;
+  background: #fffaf1;
+}
+@media (max-width: 900px) {
+  .design-principles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 520px) {
+  .design-principles { grid-template-columns: 1fr; }
+}
+.design-principles li:nth-child(1) { border-top: 3px solid #c94d35; }
+.design-principles li:nth-child(2) { border-top: 3px solid #315f86; }
+.design-principles li:nth-child(3) { border-top: 3px solid #3e7a55; }
+.design-principles li:nth-child(4) { border-top: 3px solid #d7a62f; }
+.design-principles li:nth-child(5) { border-top: 3px solid #756d63; }
+.design-principles h3, .design-principles p { margin: 0; }
+.design-principles p { margin-top: 4px; }
+@media (max-width: 620px) {
+  .rationale { grid-template-columns: 1fr; }
+  .rationale figure { max-width: 360px; }
+  .mapping-table table { min-width: 0; }
+  .mapping-table table, .mapping-table tbody, .mapping-table tr, .mapping-table td { display: revert; }
+  .mapping-table thead { display: table-header-group; position: static; width: auto; height: auto; clip-path: none; }
+  .mapping-table td, .mapping-table th { padding: 8px 6px; font-size: .8rem; overflow-wrap: anywhere; }
+}
+
+html[lang="en"] .prose p { text-align:left; line-height:1.8; }
+@media(max-width:760px) { .panel,html[lang="en"] .panel { top:72px; width:min(420px,calc(100vw - 36px)); } .meter { top:auto; bottom:100px; } .hero { min-height:720px; } html[lang="en"] h1 { line-height:1.12; } }
+</style></head>
+<body><button aria-label="Language: English (switch to Chinese)" class="language-toggle" id="languageToggle" type="button">Language: English</button>
+<main class="hero">
+<canvas aria-label="An animation of a sand mandala being created and dismantled" data-i18n-aria-label="坛城沙画从铺沙、成形到扫除消散的动画" id="sand"></canvas>
+<section aria-label="About the work" class="panel" data-i18n-aria-label="作品说明">
+<h1><span class="main-title"><span data-i18n="一沙一世界：从无常到放下">A World in a Grain of Sand: From Impermanence to Letting Go</span></span>
+<span class="title-note"><span data-i18n="——基于坛城沙画与团体对话的参与式艺术治疗方案设计">A Participatory Art Therapy Program Using Sand Mandala Making and Group Psychotherapy</span></span>
+</h1>
+<p class="subtitle"><span data-i18n="沙粒从空白中聚拢为坛城，又在完成后被扫散。
+不仅在圆满中得到疗愈，也在亲手放下的瞬间学会接纳。">Explore the experience of creating, losing, and letting go.</span></p>
+<div aria-live="polite" class="status">
+<span class="status-dot"></span>
+<span id="phaseText"><span data-i18n="准备铺沙">Preparing to lay sand</span></span>
+</div>
+</section>
+<aside aria-hidden="true" class="meter">
+<span id="grainCount">0</span><span data-i18n="grainLabel"> grains of sand gathering into this mandala</span><div class="bar"><span id="progressBar"></span></div>
+</aside>
+<nav aria-label="Animation controls" class="controls" data-i18n-aria-label="动画控制">
+<button class="primary" id="replay" type="button"><span data-i18n="重播">Replay</span></button>
+<button id="sweep" type="button"><span data-i18n="扫除">Dismantle</span></button>
+<button id="pause" type="button"><span data-i18n="暂停">Pause</span></button>
+</nav>
+</main>
+<section aria-label="The proposed therapeutic program" class="content" data-i18n-aria-label="治疗方案展示">
+<section class="section recognition" aria-labelledby="recognition-title">
+  <div>
+    <h2 id="recognition-title"><span data-i18n="项目获奖">Project Recognition</span></h2>
+    <p><span data-i18n="本项目由北京大学艺术学院董丽慧教授提名，并获得北京大学 2026 年春季学期通识教育核心课程优秀作业奖。">Professor Lihui Dong of Peking University’s School of Arts nominated this project, which received Peking University’s General Education Core Course Outstanding Assignment Award in spring 2026.</span></p>
+    <h3><span data-i18n="教师评语">Instructor’s comments</span></h3>
+    <blockquote class="recognition-quote" lang="en">
+      <p>The student successfully transforms mandala sand painting from a religious ritual into a structured art therapy program, establishing a robust theoretical framework. The alignment between the Expressive Therapies Continuum (ETC) framework and Yalom’s group therapy factors is well-organized, and the six-step process table is meticulously designed.</p>
+      <p>Furthermore, the inclusion of an interactive digital prototype allows for a tangible experience of the gathering and dissipation of sand painting. This extends far beyond a theoretical analysis on paper, evolving into a practical tool to further investigate the efficacy of art therapy. Moving forward, the specific roles of colors and structural forms within the program present promising avenues for further research.</p>
+      <p class="recognition-credit">— Prof. Lihui Dong, School of Arts, Peking University</p>
+    </blockquote>
+  </div>
+  <figure class="award-announcement">
+    <a href="images/pku-outstanding-assignment-award-2026.png" aria-label="Open the full-size award announcement" data-i18n-aria-label="查看获奖公告原图">
+      <img src="images/pku-outstanding-assignment-award-2026.png" width="1468" height="1432" alt="" loading="lazy">
+    </a>
+  </figure>
+</section>
+<div class="section">
+<p class="eyebrow"><span data-i18n="THERAPEUTIC PROPOSAL">THERAPEUTIC PROPOSAL</span></p>
+<div class="lead-grid">
+<article class="prose">
+<h2><span data-i18n="《一沙一世界：从无常到放下》艺术治疗方案设计">A World in a Grain of Sand: From Impermanence to Letting Go</span></h2>
+<p><span data-i18n="坛城沙画是藏传佛教最具代表性的仪式艺术之一，其由中心向外建构、最终归于流水的创作过程，体现了佛教的无常观。">Sand mandala making is a distinctive ritual art of Tibetan Buddhism in which an intricate pattern is built outward from the center and, upon completion, dismantled and returned to flowing water. This sequence gives tangible form to the Buddhist concept of impermanence.</span><sup class="citation"><a id="cite-1" href="#note-1" role="doc-noteref">[1]</a></sup><sup class="citation"><a id="cite-2" href="#note-2" role="doc-noteref">[2]</a></sup> <span data-i18n="近年来，艺术治疗逐渐被视为一种重要的辅助性心理支持方式，但如何结合本土文化资源发展具有文化适切性的艺术治疗方案，仍有待进一步探索。">While art therapy is increasingly recognized as an adjunctive psychological support, how culturally rooted ritual can inform culturally responsive interventions remains underexplored within the Chinese context.</span></p>
+<p><span data-i18n="《一沙一世界：从无常到放下》结合坛城沙画、艺术治疗、表达性治疗连续体（Expressive Therapies Continuum, ETC）理论框架以及团体治疗技术，提出以坛城沙画为视觉媒介的艺术治疗方案。">A World in a Grain of Sand: From Impermanence to Letting Go proposes a participatory art therapy program that adopts sand mandala making as its visual medium and integrates the Expressive Therapies Continuum (ETC) framework with group psychotherapy methods.</span></p>
+<p><span data-i18n="我们认为，坛城沙画不仅能够作为情绪表达与象征建构的视觉媒介，也能够成为探索无常、接纳变化与提升心理韧性的艺术治疗实践路径。本方案尝试将传统文化资源转化为当代心理支持可利用之资源，为艺术治疗本土化发展及跨领域整合提供新的思考方向。">By combining visual art making with bodily engagement, collaboration, symbol formation, and a ceremonial closing ritual, the design invites participants to explore possession, loss, change, and letting go through shared creation and dismantling. The proposal illustrates how cultural traditions can enrich the localized development of art therapy through dialogue with modern psychology.</span></p>
+</article>
+<aside class="join-card">
+<h3><span data-i18n="谁可以加入我们？">Who is the program for?</span></h3>
+<div class="join-item">
+<span class="join-label"><span data-i18n="团体人数">Group size</span></span>
+<p><span data-i18n="约 10 人为一组，配 1 至 2 名具证书的治疗师。">Approximately ten participants, led by one or two qualified therapists.</span></p>
+</div>
+<div class="join-item">
+<span class="join-label"><span data-i18n="报名对象">Participants</span></span>
+<p><span data-i18n="面向具有轻至中度情绪困扰、压力调适需求或生命议题探索需求之成年人开放。">Adults experiencing mild to moderate emotional distress, seeking stress management support, or wishing to explore existential concerns.</span></p>
+</div>
+<div class="join-item">
+<span class="join-label"><span data-i18n="不建议参与情形">When participation is not recommended</span></span>
+<p><span data-i18n="我们十分不建议急性精神病发作、自伤风险较高、严重创伤未稳定处理者参与本方案。">This program is not recommended for people experiencing acute psychosis, a high risk of self-harm, or severe trauma that has not been stabilized.</span></p>
+</div>
+</aside>
+</div>
+</div>
+<div class="section">
+<div class="flow-head">
+<div>
+<p class="eyebrow"><span data-i18n="六次团体历程">SIX-SESSION PROCESS</span></p>
+<h2><span data-i18n="实施流程">Program Structure and Session Progression</span></h2>
+</div>
+<p class="flow-description"><span data-i18n="六次团体历程由文化进入、身体感知、情绪探索、象征建构，逐步走向消解仪式与团体告别。">Across six sessions, participants move from cultural understanding and bodily awareness to emotional expression, symbol formation, and the shared experience of dismantling the mandala and closing the group.</span></p>
+</div>
+<div class="flow-table-wrap">
+<table>
+<thead>
+<tr>
+<th><span data-i18n="治疗历程">Session</span></th>
+<th><span data-i18n="艺术治疗内容">Art therapy activities</span></th>
+<th><span data-i18n="团体治疗内容">Group psychotherapy activities</span></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="session">1</td>
+<td data-i18n-data-label="艺术治疗内容" data-label="Art therapy activities">
+<ul class="flow-list">
+<li><span data-i18n="介绍坛城沙画的文化背景">Introduce the cultural context of sand mandala making.</span></li>
+<li><span data-i18n="介绍方案理念与创作规范">Explain the program’s rationale and guidelines for art making.</span></li>
+<li><span data-i18n="选定坛城沙画样板，开始勾勒轮廓">Select a mandala template and begin outlining the design.</span></li>
+</ul>
+</td>
+<td data-i18n-data-label="团体治疗内容" data-label="Group psychotherapy activities">
+<ul class="flow-list">
+<li><span data-i18n="介绍团体治疗的方法">Introduce the group psychotherapy approach.</span></li>
+<li><span data-i18n="轮流适度披露参与缘由">Invite members to share, to the extent they feel comfortable, why they chose to participate.</span></li>
+<li><span data-i18n="帮助成员之间建立安全、温和的人际联结">Support initial contact among members in a safe and welcoming setting.</span></li>
+</ul>
+</td>
+</tr>
+<tr>
+<td class="session">2</td>
+<td data-i18n-data-label="艺术治疗内容" data-label="Art therapy activities">
+<ul class="flow-list">
+<li><span data-i18n="确定分工，学习铺沙技巧与操作">Allocate roles and teach sand-laying techniques and tool use.</span></li>
+<li><span data-i18n="根据指导制作坛城沙画（内层）">Guide participants in laying sand in the inner section.</span></li>
+</ul>
+</td>
+<td data-i18n-data-label="团体治疗内容" data-label="Group psychotherapy activities">
+<ul class="flow-list">
+<li><span data-i18n="轮流分享创作过程的感受">Invite each member to share feelings that arose during art making.</span></li>
+<li><span data-i18n="觉察身体的控制感等感受">Notice bodily sensations and the experience of physical control.</span></li>
+<li><span data-i18n="聚焦动觉／感官层体验">Focus on Kinesthetic/Sensory experiences.</span></li>
+</ul>
+</td>
+</tr>
+<tr>
+<td class="session">3</td>
+<td data-i18n-data-label="艺术治疗内容" data-label="Art therapy activities">
+<ul class="flow-list">
+<li><span data-i18n="根据指导制作坛城沙画（中层）">Guide participants in laying sand in the middle section.</span></li>
+</ul>
+</td>
+<td data-i18n-data-label="团体治疗内容" data-label="Group psychotherapy activities">
+<ul class="flow-list">
+<li><span data-i18n="轮流分享创作过程的感受">Invite each member to share feelings that arose during art making.</span></li>
+<li><span data-i18n="探索情绪经验与当下状态">Explore emotions and present-moment experience.</span></li>
+<li><span data-i18n="聚焦知觉／情感层体验">Focus on Perceptual/Affective experiences.</span></li>
+</ul>
+</td>
+</tr>
+<tr>
+<td class="session">4</td>
+<td data-i18n-data-label="艺术治疗内容" data-label="Art therapy activities">
+<ul class="flow-list">
+<li><span data-i18n="根据指导制作坛城沙画（中－外层）">Guide participants in laying sand from the middle toward the outer section.</span></li>
+</ul>
+</td>
+<td data-i18n-data-label="团体治疗内容" data-label="Group psychotherapy activities">
+<ul class="flow-list">
+<li><span data-i18n="探讨坛城对个人的象征意义">Explore the mandala’s personal symbolic meaning.</span></li>
+<li><span data-i18n="聚焦认知／符号层体验">Focus on Cognitive/Symbolic experiences.</span></li>
+<li><span data-i18n="讨论生命中的拥有、成就与执着">Discuss possession, achievement, and attachment in members’ lives.</span></li>
+</ul>
+</td>
+</tr>
+<tr>
+<td class="session">5</td>
+<td data-i18n-data-label="艺术治疗内容" data-label="Art therapy activities">
+<ul class="flow-list">
+<li><span data-i18n="根据指导制作坛城沙画（外层）">Guide participants in laying sand in the outer section.</span></li>
+</ul>
+</td>
+<td data-i18n-data-label="团体治疗内容" data-label="Group psychotherapy activities">
+<ul class="flow-list">
+<li><span data-i18n="讨论作品即将消散的感受">Discuss feelings about the impending dismantling.</span></li>
+<li><span data-i18n="探索失去、控制与放下经验">Explore experiences of loss, control, and letting go.</span></li>
+<li><span data-i18n="深化团体支持与存在性讨论">Deepen group support and discussion of existential concerns.</span></li>
+</ul>
+</td>
+</tr>
+<tr>
+<td class="session">6</td>
+<td data-i18n-data-label="艺术治疗内容" data-label="Art therapy activities">
+<ul class="flow-list">
+<li><span data-i18n="举行解坛城仪式，共同扫除">Dismantle the mandala together and sweep up the sand.</span></li>
+<li><span data-i18n="将彩沙倒入事前准备好的流水池">Pour the sand into a prepared basin with flowing water.</span></li>
+</ul>
+</td>
+<td data-i18n-data-label="团体治疗内容" data-label="Group psychotherapy activities">
+<ul class="flow-list">
+<li><span data-i18n="轮流分享感受与体验">Invite each member to reflect on and share their experience.</span></li>
+<li><span data-i18n="分享仪式过程中的情绪反应">Discuss emotional responses during the dismantling.</span></li>
+<li><span data-i18n="回顾六次团体历程与收获">Review the six sessions and what participants take from them.</span></li>
+<li><span data-i18n="团体告别">Close the group and say goodbye.</span></li>
+</ul>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+
+<section class="section detail-section rationale" aria-labelledby="rationale-title">
+  <div>
+    <h2 id="rationale-title"><span data-i18n="为什么选择坛城沙画">Why Sand Mandala Making</span></h2>
+    <p><span data-i18n="在北京民生现代美术馆看到坛城沙画时，最打动我的是：创作者精心铺好每一粒沙，却在作品完成后亲手将它扫散。我开始想，如果一群人花几次活动共同完成一幅坛城，再一起面对它的消散，他们会如何感受变化与失去？在这个方案里，无常成为大家可以共同经历的过程。消解之后，成员可以谈谈自己当时的感受，也可以听听别人如何经历同一个时刻。">When I saw a sand mandala at Beijing Minsheng Art Museum, what moved me most was that the makers would sweep away by hand what they had so carefully built, grain by grain. I began to wonder how a group might experience change and loss if its members built a mandala over several sessions and then faced its disappearance together. In this program, impermanence becomes something participants can experience together. Afterward, they can talk about what they felt and listen to how others experienced the same moment.</span></p>
+  </div>
+  <figure>
+    <img src="images/beijing-minsheng-sand-mandala.png" width="428" height="536" loading="lazy" alt="Detail of a Tibetan Buddhist sand mandala displayed at Beijing Minsheng Art Museum" data-i18n-alt="北京民生现代美术馆展出的藏传佛教坛城沙画局部">
+    <figcaption><span data-i18n="北京民生现代美术馆展出的坛城沙画。摄影：萧昌怡。">Sand mandala at Beijing Minsheng Art Museum. Photograph by Sally Hsiao.</span></figcaption>
+  </figure>
+</section>
+
+<section class="section detail-section" aria-labelledby="dialogue-title">
+  <h2 id="dialogue-title"><span data-i18n="从艺术创作到团体对话">From Art-Making to Group Dialogue</span></h2>
+  <p><span data-i18n="表达性治疗连续体（ETC）帮助安排参与者在创作中探索什么，">The Expressive Therapies Continuum (ETC) guides what participants explore through art-making.</span><sup class="citation"><a id="cite-3" href="#note-3" role="doc-noteref">[3]</a></sup> <span data-i18n="团体对话则邀请成员说出当下的体验。下表列出活动及相应的引导问题。">Group dialogue invites them to put that experience into words. The table pairs activities with their ETC levels and sample discussion prompts.</span></p>
+  <div class="flow-table-wrap mapping-table">
+    <table aria-labelledby="dialogue-title">
+      <thead><tr><th scope="col"><span data-i18n="ETC 层级">ETC level</span></th><th scope="col"><span data-i18n="活动">Activity</span></th><th scope="col"><span data-i18n="团体对话">Group dialogue</span></th></tr></thead>
+      <tbody><tr><td><span data-i18n="动觉／感官">Kinesthetic/Sensory</span></td><td><span data-i18n="铺沙时留意金属漏斗的振动和沙粒落下的节奏。（第 2 次）">Notice the vibration of the metal funnel and the rhythm of falling sand. (Session 2)</span></td><td><span data-i18n="铺沙的时候，你注意到身体有什么感觉？">What did you notice in your body as you laid the sand?</span></td></tr>
+<tr><td><span data-i18n="知觉／情感">Perceptual/Affective</span></td><td><span data-i18n="观察色彩、图案和当下的情绪。（第 3 次）">Notice the colors, patterns, and feelings that arise. (Session 3)</span></td><td><span data-i18n="看着这些颜色时，你此刻有什么感受？">What do you feel right now as you look at these colors?</span></td></tr>
+<tr><td><span data-i18n="认知／符号">Cognitive/Symbolic</span></td><td><span data-i18n="思考坛城对自己的象征意义。（第 4 次）">Reflect on what the mandala symbolizes for you. (Session 4)</span></td><td><span data-i18n="这幅坛城让你想到自己在意或难以放下的什么？">Does this mandala bring to mind anything you value or find hard to let go of?</span></td></tr>
+<tr class="creative-row"><td><span data-i18n="创造层">Creative</span></td><td colspan="2"><span data-i18n="贯穿整个过程，将身体感受、情绪和个人赋予作品的意义融入共同创作与反思。">Runs throughout the process, bringing bodily sensations, emotions, and personal meanings together in shared creation and reflection.</span></td></tr>
+</tbody>
+    </table>
+  </div>
+  <h3><span data-i18n="共同消解（第 6 次）">Dismantling together (Session 6)</span></h3>
+  <p><span data-i18n="扫散坛城时，引导者可以问：「看着图案慢慢消失，你此刻注意到什么？」成员可以谈谈当下的情绪、想法或身体感受，也可以安静地听。当有人说出不舍、迟疑或释然，其他人可能在这些回应中认出自己的感受，这就是团体治疗中的普遍性。">As the group sweeps away the mandala, the facilitator might ask, “What are you noticing right now as the pattern disappears?” Members may describe a feeling, thought, or bodily sensation, or listen quietly. Hearing someone name reluctance, hesitation, or relief may help others recognize feelings they share. In group psychotherapy, this recognition is known as universality.</span><sup class="citation"><a id="cite-4" href="#note-4" role="doc-noteref">[4]</a></sup></p>
+</section>
+
+<section class="section detail-section" aria-labelledby="principles-title">
+  <h2 id="principles-title"><span data-i18n="设计原则">Design Principles</span></h2>
+  <ul class="design-principles">
+    <li><h3><span data-i18n="安全">Safety</span></h3><p><span data-i18n="共同消解时，成员可以参与扫沙、在一旁观看或暂停。分享时可以发言、略过或保持沉默，并可随时退出该环节。">During dismantling, members may sweep the sand, observe, or pause. During discussion, they may speak, pass, or remain silent. They can step away from either activity at any time.</span></p></li>
+<li><h3><span data-i18n="文化敏感性">Cultural Sensitivity</span></h3><p><span data-i18n="活动开始前，引导者介绍坛城沙画的藏传佛教来源，以及传统制作与消解的仪式意义，再说明本方案如何借鉴这一过程。">Before art-making begins, the facilitator introduces the Tibetan Buddhist origins of sand mandalas and the ritual significance of making and dismantling them, then explains how the program adapts this process.</span></p></li>
+<li><h3><span data-i18n="世俗框架">Secular Framing</span></h3><p><span data-i18n="活动以心理觉察与生命反思为目标，对不同信仰背景的成员开放。">The activities support psychological awareness and reflection on life. People of any faith background may take part.</span></p></li>
+<li><h3><span data-i18n="体验优先">Experiential Focus</span></h3><p><span data-i18n="关注铺沙、等待、协作和消解时的身体感受、情绪与个人理解。作品和技巧无需评比。">Attention stays with bodily sensations, emotions, and personal meanings that arise while laying sand, waiting, working together, and dismantling the design. Artistic skill and finished work are free from evaluation.</span></p></li>
+<li><h3><span data-i18n="团体支持">Group Support</span></h3><p><span data-i18n="引导者邀请成员倾听彼此，以尊重、不评判的方式回应，并给每个人留出按自己节奏参与的空间。">The facilitator invites members to listen and respond respectfully and without judgment, giving everyone room to participate at their own pace.</span></p></li>
+
+  </ul>
+</section>
+<p class="section validation-statement"><span data-i18n="＊请注意，本框架仍需科学验证。经过适当的实证评估、伦理审查、参与者筛选，并制定危机应对流程及开展带领者培训后，本方案有望推广至不同场域，以回应轻度心理健康需求。">*Please note that this framework requires scientific validation. With proper empirical evaluation, ethics review, participant screening, crisis protocols, and facilitator training, the program could be broadly adapted to address mild mental health needs across diverse settings.</span></p>
+<section class="section references" aria-labelledby="references-title">
+  <h2 id="references-title"><span data-i18n="参考文献">References</span></h2>
+  <ol>
+    <li id="note-1" role="doc-endnote"><span lang="en">Brauen M. The Mandala: Sacred Circle in Tibetan Buddhism. Serindia Publications, 1997.</span> <a href="#cite-1" role="doc-backlink">↩</a></li>
+    <li id="note-2" role="doc-endnote"><span lang="en">Bryant B. The Wheel of Time Sand Mandala: Visual Scripture of Tibetan Buddhism. Snow Lion Publications, 1992.</span> <a href="#cite-2" role="doc-backlink">↩</a></li>
+    <li id="note-3" role="doc-endnote"><span lang="en">Hinz L D. Expressive therapies continuum: a framework for using art in therapy. 2nd ed. New York: Routledge, 2020.</span> <a href="#cite-3" role="doc-backlink">↩</a></li>
+    <li id="note-4" role="doc-endnote"><span lang="en">Yalom I D, Leszcz M. The theory and practice of group psychotherapy. 5th ed. New York: Basic Books, 2005.</span> <a href="#cite-4" role="doc-backlink">↩</a></li>
+  </ol>
+</section>
+<footer>
+<p><span data-i18n="The website was created by: Sally Hsiao">Website by Sally Hsiao</span></p>
+<p><span data-i18n="Contact us: sallyhsiao@stu.pku.edu.cn">Contact: sallyhsiao@stu.pku.edu.cn</span></p>
+</footer>
+</section>
+<script>
+const translations = {"一沙一世界：从无常到放下": "A World in a Grain of Sand: From Impermanence to Letting Go", "——基于坛城沙画与团体对话的参与式艺术治疗方案设计": "A Participatory Art Therapy Program Using Sand Mandala Making and Group Psychotherapy", "准备铺沙": "Preparing to lay sand", "重播": "Replay", "扫除": "Dismantle", "暂停": "Pause", "继续": "Resume", "《一沙一世界：从无常到放下》艺术治疗方案设计": "A World in a Grain of Sand: From Impermanence to Letting Go", "《一沙一世界：从无常到放下》结合坛城沙画、艺术治疗、表达性治疗连续体（Expressive Therapies Continuum, ETC）理论框架以及团体治疗技术，提出以坛城沙画为视觉媒介的艺术治疗方案。": "A World in a Grain of Sand: From Impermanence to Letting Go proposes a participatory art therapy program that adopts sand mandala making as its visual medium and integrates the Expressive Therapies Continuum (ETC) framework with group psychotherapy methods.", "我们认为，坛城沙画不仅能够作为情绪表达与象征建构的视觉媒介，也能够成为探索无常、接纳变化与提升心理韧性的艺术治疗实践路径。本方案尝试将传统文化资源转化为当代心理支持可利用之资源，为艺术治疗本土化发展及跨领域整合提供新的思考方向。": "By combining visual art making with bodily engagement, collaboration, symbol formation, and a ceremonial closing ritual, the design invites participants to explore possession, loss, change, and letting go through shared creation and dismantling. The proposal illustrates how cultural traditions can enrich the localized development of art therapy through dialogue with modern psychology.", "谁可以加入我们？": "Who is the program for?", "团体人数": "Group size", "约 10 人为一组，配 1 至 2 名具证书的治疗师。": "Approximately ten participants, led by one or two qualified therapists.", "报名对象": "Participants", "面向具有轻至中度情绪困扰、压力调适需求或生命议题探索需求之成年人开放。": "Adults experiencing mild to moderate emotional distress, seeking stress management support, or wishing to explore existential concerns.", "不建议参与情形": "When participation is not recommended", "我们十分不建议急性精神病发作、自伤风险较高、严重创伤未稳定处理者参与本方案。": "This program is not recommended for people experiencing acute psychosis, a high risk of self-harm, or severe trauma that has not been stabilized.", "实施流程": "Program Structure and Session Progression", "六次团体历程由文化进入、身体感知、情绪探索、象征建构，逐步走向消解仪式与团体告别。": "Across six sessions, participants move from cultural understanding and bodily awareness to emotional expression, symbol formation, and the shared experience of dismantling the mandala and closing the group.", "治疗历程": "Session", "艺术治疗内容": "Art therapy activities", "团体治疗内容": "Group psychotherapy activities", "介绍坛城沙画的文化背景": "Introduce the cultural context of sand mandala making.", "介绍方案理念与创作规范": "Explain the program’s rationale and guidelines for art making.", "选定坛城沙画样板，开始勾勒轮廓": "Select a mandala template and begin outlining the design.", "介绍团体治疗的方法": "Introduce the group psychotherapy approach.", "轮流适度披露参与缘由": "Invite members to share, to the extent they feel comfortable, why they chose to participate.", "帮助成员之间建立安全、温和的人际联结": "Support initial contact among members in a safe and welcoming setting.", "确定分工，学习铺沙技巧与操作": "Allocate roles and teach sand-laying techniques and tool use.", "根据指导制作坛城沙画（内层）": "Guide participants in laying sand in the inner section.", "轮流分享创作过程的感受": "Invite each member to share feelings that arose during art making.", "觉察身体的控制感等感受": "Notice bodily sensations and the experience of physical control.", "聚焦动觉／感官层体验": "Focus on Kinesthetic/Sensory experiences.", "根据指导制作坛城沙画（中层）": "Guide participants in laying sand in the middle section.", "探索情绪经验与当下状态": "Explore emotions and present-moment experience.", "聚焦知觉／情感层体验": "Focus on Perceptual/Affective experiences.", "根据指导制作坛城沙画（中－外层）": "Guide participants in laying sand from the middle toward the outer section.", "探讨坛城对个人的象征意义": "Explore the mandala’s personal symbolic meaning.", "聚焦认知／符号层体验": "Focus on Cognitive/Symbolic experiences.", "讨论生命中的拥有、成就与执着": "Discuss possession, achievement, and attachment in members’ lives.", "根据指导制作坛城沙画（外层）": "Guide participants in laying sand in the outer section.", "讨论作品即将消散的感受": "Discuss feelings about the impending dismantling.", "探索失去、控制与放下经验": "Explore experiences of loss, control, and letting go.", "深化团体支持与存在性讨论": "Deepen group support and discussion of existential concerns.", "举行解坛城仪式，共同扫除": "Dismantle the mandala together and sweep up the sand.", "将彩沙倒入事前准备好的流水池": "Pour the sand into a prepared basin with flowing water.", "轮流分享感受与体验": "Invite each member to reflect on and share their experience.", "分享仪式过程中的情绪反应": "Discuss emotional responses during the dismantling.", "回顾六次团体历程与收获": "Review the six sessions and what participants take from them.", "团体告别": "Close the group and say goodbye.", "坛城沙画从铺沙、成形到扫除消散的动画": "An animation of a sand mandala being created and dismantled", "作品说明": "About the work", "动画控制": "Animation controls", "治疗方案展示": "The proposed therapeutic program", "铺沙构筑中": "Laying sand", "坛城已成，静观片刻": "The mandala is complete. Take a moment to observe.", "扫除消散中": "Dismantling the mandala", "归于空白": "Returning to an empty space", "THERAPEUTIC PROPOSAL": "THERAPEUTIC PROPOSAL", "六次团体历程": "SIX-SESSION PROCESS", "The website was created by: Sally Hsiao": "Website by Sally Hsiao", "Contact us: sallyhsiao@stu.pku.edu.cn": "Contact: sallyhsiao@stu.pku.edu.cn", "grainLabel": " grains of sand gathering into this mandala", "一沙一世界：从无常到放下 | 参与式艺术治疗方案设计": "A World in a Grain of Sand | Participatory Art Therapy Program", "为什么选择坛城沙画": "Why Sand Mandala Making", "在北京民生现代美术馆看到坛城沙画时，最打动我的是：创作者精心铺好每一粒沙，却在作品完成后亲手将它扫散。我开始想，如果一群人花几次活动共同完成一幅坛城，再一起面对它的消散，他们会如何感受变化与失去？在这个方案里，无常成为大家可以共同经历的过程。消解之后，成员可以谈谈自己当时的感受，也可以听听别人如何经历同一个时刻。": "When I saw a sand mandala at Beijing Minsheng Art Museum, what moved me most was that the makers would sweep away by hand what they had so carefully built, grain by grain. I began to wonder how a group might experience change and loss if its members built a mandala over several sessions and then faced its disappearance together. In this program, impermanence becomes something participants can experience together. Afterward, they can talk about what they felt and listen to how others experienced the same moment.", "北京民生现代美术馆展出的坛城沙画。摄影：萧昌怡。": "Sand mandala at Beijing Minsheng Art Museum. Photograph by Sally Hsiao.", "北京民生现代美术馆展出的藏传佛教坛城沙画局部": "Detail of a Tibetan Buddhist sand mandala displayed at Beijing Minsheng Art Museum", "活动": "Activity", "ETC 层级": "ETC level", "团体对话": "Group dialogue", "动觉／感官": "Kinesthetic/Sensory", "铺沙的时候，你注意到身体有什么感觉？": "What did you notice in your body as you laid the sand?", "知觉／情感": "Perceptual/Affective", "看着这些颜色时，你此刻有什么感受？": "What do you feel right now as you look at these colors?", "认知／符号": "Cognitive/Symbolic", "这幅坛城让你想到自己在意或难以放下的什么？": "Does this mandala bring to mind anything you value or find hard to let go of?", "从艺术创作到团体对话": "From Art-Making to Group Dialogue", "创造层": "Creative", "贯穿整个过程，将身体感受、情绪和个人赋予作品的意义融入共同创作与反思。": "Runs throughout the process, bringing bodily sensations, emotions, and personal meanings together in shared creation and reflection.", "共同消解（第 6 次）": "Dismantling together (Session 6)", "扫散坛城时，引导者可以问：「看着图案慢慢消失，你此刻注意到什么？」成员可以谈谈当下的情绪、想法或身体感受，也可以安静地听。当有人说出不舍、迟疑或释然，其他人可能在这些回应中认出自己的感受，这就是团体治疗中的普遍性。": "As the group sweeps away the mandala, the facilitator might ask, “What are you noticing right now as the pattern disappears?” Members may describe a feeling, thought, or bodily sensation, or listen quietly. Hearing someone name reluctance, hesitation, or relief may help others recognize feelings they share. In group psychotherapy, this recognition is known as universality.", "安全": "Safety", "共同消解时，成员可以参与扫沙、在一旁观看或暂停。分享时可以发言、略过或保持沉默，并可随时退出该环节。": "During dismantling, members may sweep the sand, observe, or pause. During discussion, they may speak, pass, or remain silent. They can step away from either activity at any time.", "文化敏感性": "Cultural Sensitivity", "活动开始前，引导者介绍坛城沙画的藏传佛教来源，以及传统制作与消解的仪式意义，再说明本方案如何借鉴这一过程。": "Before art-making begins, the facilitator introduces the Tibetan Buddhist origins of sand mandalas and the ritual significance of making and dismantling them, then explains how the program adapts this process.", "世俗框架": "Secular Framing", "活动以心理觉察与生命反思为目标，对不同信仰背景的成员开放。": "The activities support psychological awareness and reflection on life. People of any faith background may take part.", "体验优先": "Experiential Focus", "关注铺沙、等待、协作和消解时的身体感受、情绪与个人理解。作品和技巧无需评比。": "Attention stays with bodily sensations, emotions, and personal meanings that arise while laying sand, waiting, working together, and dismantling the design. Artistic skill and finished work are free from evaluation.", "团体支持": "Group Support", "引导者邀请成员倾听彼此，以尊重、不评判的方式回应，并给每个人留出按自己节奏参与的空间。": "The facilitator invites members to listen and respond respectfully and without judgment, giving everyone room to participate at their own pace.", "设计原则": "Design Principles", "沙粒从空白中聚拢为坛城，又在完成后被扫散。\n不仅在圆满中得到疗愈，也在亲手放下的瞬间学会接纳。": "Explore the experience of creating, losing, and letting go.", "项目获奖": "Project Recognition", "本项目由北京大学艺术学院董丽慧教授提名，并获得北京大学 2026 年春季学期通识教育核心课程优秀作业奖。": "Professor Lihui Dong of Peking University’s School of Arts nominated this project, which received Peking University’s General Education Core Course Outstanding Assignment Award in spring 2026.", "教师评语": "Instructor’s comments", "查看获奖公告原图": "Open the full-size award announcement", "铺沙时留意金属漏斗的振动和沙粒落下的节奏。（第 2 次）": "Notice the vibration of the metal funnel and the rhythm of falling sand. (Session 2)", "观察色彩、图案和当下的情绪。（第 3 次）": "Notice the colors, patterns, and feelings that arise. (Session 3)", "思考坛城对自己的象征意义。（第 4 次）": "Reflect on what the mandala symbolizes for you. (Session 4)", "＊请注意，本框架仍需科学验证。经过适当的实证评估、伦理审查、参与者筛选，并制定危机应对流程及开展带领者培训后，本方案有望推广至不同场域，以回应轻度心理健康需求。": "*Please note that this framework requires scientific validation. With proper empirical evaluation, ethics review, participant screening, crisis protocols, and facilitator training, the program could be broadly adapted to address mild mental health needs across diverse settings.", "坛城沙画是藏传佛教最具代表性的仪式艺术之一，其由中心向外建构、最终归于流水的创作过程，体现了佛教的无常观。": "Sand mandala making is a distinctive ritual art of Tibetan Buddhism in which an intricate pattern is built outward from the center and, upon completion, dismantled and returned to flowing water. This sequence gives tangible form to the Buddhist concept of impermanence.", "近年来，艺术治疗逐渐被视为一种重要的辅助性心理支持方式，但如何结合本土文化资源发展具有文化适切性的艺术治疗方案，仍有待进一步探索。": "While art therapy is increasingly recognized as an adjunctive psychological support, how culturally rooted ritual can inform culturally responsive interventions remains underexplored within the Chinese context.", "表达性治疗连续体（ETC）帮助安排参与者在创作中探索什么，": "The Expressive Therapies Continuum (ETC) guides what participants explore through art-making.", "团体对话则邀请成员说出当下的体验。下表列出活动及相应的引导问题。": "Group dialogue invites them to put that experience into words. The table pairs activities with their ETC levels and sample discussion prompts.", "参考文献": "References"};
+let currentLanguage = 'en';
+function tr(key) { return currentLanguage === 'en' ? (translations[key] || key) : key; }
+let phaseKey = '准备铺沙';
+function setPhase(key) { phaseKey = key; document.getElementById('phaseText').textContent = tr(key); }
+function setLanguage(language) {
+ currentLanguage = language;
+ document.documentElement.lang = language === 'en' ? 'en' : 'zh-CN';
+ document.title = tr('一沙一世界：从无常到放下 | 参与式艺术治疗方案设计');
+ document.querySelectorAll('[data-i18n]').forEach(el => {
+  const key = el.dataset.i18n;
+  el.textContent = key === 'grainLabel' && language === 'zh' ? ' 粒彩沙正在参与这座坛城' : tr(key);
+ });
+ for (const attr of ['aria-label','data-label','alt']) {
+  document.querySelectorAll('[data-i18n-' + attr + ']').forEach(el => el.setAttribute(attr,tr(el.getAttribute('data-i18n-' + attr))));
+ }
+ document.getElementById('pause').textContent = tr(paused ? '继续' : '暂停');
+ setPhase(phaseKey);
+ const toggle = document.getElementById('languageToggle');
+ toggle.textContent = language === 'en' ? 'Language: English' : '语言：中文';
+ toggle.setAttribute('aria-label',language === 'en' ? 'Language: English (switch to Chinese)' : '语言：中文（切换至英文）');
+}
+document.getElementById('languageToggle').addEventListener('click', () => setLanguage(currentLanguage === 'en' ? 'zh' : 'en'));
+</script><script>
+    const canvas = document.getElementById("sand");
+    const ctx = canvas.getContext("2d", { alpha: true });
+    const phaseText = document.getElementById("phaseText");
+    const progressBar = document.getElementById("progressBar");
+    const grainCount = document.getElementById("grainCount");
+    const replayBtn = document.getElementById("replay");
+    const sweepBtn = document.getElementById("sweep");
+    const pauseBtn = document.getElementById("pause");
+
+    const palette = {
+      red: "#c94d35",
+      redDark: "#a74432",
+      blue: "#315f86",
+      blueDark: "#274c6c",
+      green: "#3e7a55",
+      greenDark: "#316245",
+      yellow: "#d7a62f",
+      yellowDark: "#bd8d23",
+      white: "#f6f0e5",
+      ink: "#756d63",
+      pale: "#e4d6c2",
+      dot: "#cdb69a"
+    };
+
+    let w = 0;
+    let h = 0;
+    let dpr = 1;
+    let cx = 0;
+    let cy = 0;
+    let radius = 0;
+    let particles = [];
+    let startedAt = performance.now();
+    let pausedAt = 0;
+    let paused = false;
+    let phase = "build";
+    let sweepStart = 0;
+    let rafId = 0;
+
+    const buildDuration = 8400;
+    const holdDuration = 1800;
+    const sweepDuration = 4200;
+
+    function clamp(value, min, max) {
+      return Math.max(min, Math.min(max, value));
+    }
+
+    function easeOutCubic(t) {
+      return 1 - Math.pow(1 - t, 3);
+    }
+
+    function easeInOutCubic(t) {
+      return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+    }
+
+    function mix(a, b, t) {
+      return a + (b - a) * t;
+    }
+
+    function jitter(amount) {
+      return (Math.random() - 0.5) * amount;
+    }
+
+    function addParticle(x, y, color, size = 1.55, delay = 0, group = "detail") {
+      const side = Math.floor(Math.random() * 4);
+      let sx = 0;
+      let sy = 0;
+      if (side === 0) {
+        sx = Math.random() * w;
+        sy = -40 - Math.random() * 160;
+      } else if (side === 1) {
+        sx = w + 40 + Math.random() * 160;
+        sy = Math.random() * h;
+      } else if (side === 2) {
+        sx = Math.random() * w;
+        sy = h + 40 + Math.random() * 160;
+      } else {
+        sx = -40 - Math.random() * 160;
+        sy = Math.random() * h;
+      }
+
+      const angle = Math.atan2(y - cy, x - cx);
+      const sweepForce = group === "outer" ? 1.25 : group === "wall" ? 1.05 : 0.9;
+      particles.push({
+        sx,
+        sy,
+        x,
+        y,
+        ox: x,
+        oy: y,
+        color,
+        size: size * (0.75 + Math.random() * 0.6),
+        delay,
+        seed: Math.random() * 1000,
+        angle,
+        group,
+        sweepForce,
+        driftX: Math.cos(angle + 0.9) * radius * (0.38 + Math.random() * 0.7) + radius * (0.55 + Math.random() * 0.55),
+        driftY: Math.sin(angle + 0.45) * radius * (0.2 + Math.random() * 0.7) + radius * (0.05 + Math.random() * 0.38)
+      });
+    }
+
+    function pointLine(x1, y1, x2, y2, count, color, size, delayBase, delaySpan, group) {
+      for (let i = 0; i < count; i += 1) {
+        const t = count === 1 ? 0 : i / (count - 1);
+        addParticle(
+          mix(x1, x2, t) + jitter(radius * 0.006),
+          mix(y1, y2, t) + jitter(radius * 0.006),
+          color,
+          size,
+          delayBase + delaySpan * t + Math.random() * 0.06,
+          group
+        );
+      }
+    }
+
+    function pointArc(r, start, end, count, color, size, delayBase, delaySpan, group) {
+      for (let i = 0; i < count; i += 1) {
+        const t = count === 1 ? 0 : i / (count - 1);
+        const a = mix(start, end, t);
+        const band = jitter(radius * 0.012);
+        addParticle(
+          cx + Math.cos(a) * (r + band),
+          cy + Math.sin(a) * (r + band),
+          color,
+          size,
+          delayBase + delaySpan * t + Math.random() * 0.08,
+          group
+        );
+      }
+    }
+
+    function pointCircle(r, count, color, size, delayBase, delaySpan, group) {
+      pointArc(r, 0, Math.PI * 2, count, color, size, delayBase, delaySpan, group);
+    }
+
+    function pointFilledArc(r1, r2, start, end, rows, perRow, color, delayBase, delaySpan, group) {
+      for (let row = 0; row < rows; row += 1) {
+        const rt = rows === 1 ? 0 : row / (rows - 1);
+        const r = mix(r1, r2, rt);
+        const count = Math.max(8, Math.round(perRow * (r / radius)));
+        for (let i = 0; i < count; i += 1) {
+          const t = count === 1 ? 0 : i / (count - 1);
+          const a = mix(start, end, t);
+          addParticle(
+            cx + Math.cos(a) * (r + jitter(radius * 0.006)),
+            cy + Math.sin(a) * (r + jitter(radius * 0.006)),
+            color,
+            1.7,
+            delayBase + delaySpan * (rt * 0.45 + t * 0.55) + Math.random() * 0.04,
+            group
+          );
+        }
+      }
+    }
+
+    function pointRect(x, y, rw, rh, color, density, delayBase, delaySpan, group) {
+      const cols = Math.max(2, Math.round(rw * density));
+      const rows = Math.max(2, Math.round(rh * density));
+      for (let j = 0; j < rows; j += 1) {
+        for (let i = 0; i < cols; i += 1) {
+          const tx = cols === 1 ? 0 : i / (cols - 1);
+          const ty = rows === 1 ? 0 : j / (rows - 1);
+          addParticle(
+            x + tx * rw + jitter(radius * 0.006),
+            y + ty * rh + jitter(radius * 0.006),
+            color,
+            1.55,
+            delayBase + delaySpan * ((tx + ty) / 2) + Math.random() * 0.05,
+            group
+          );
+        }
+      }
+    }
+
+    function rotatedPoint(px, py, angle) {
+      const ca = Math.cos(angle);
+      const sa = Math.sin(angle);
+      return {
+        x: cx + px * ca - py * sa,
+        y: cy + px * sa + py * ca
+      };
+    }
+
+    function pointRotatedRect(localX, localY, rw, rh, angle, color, density, delayBase, delaySpan, group) {
+      const cols = Math.max(2, Math.round(rw * density));
+      const rows = Math.max(2, Math.round(rh * density));
+      for (let j = 0; j < rows; j += 1) {
+        for (let i = 0; i < cols; i += 1) {
+          const tx = cols === 1 ? 0 : i / (cols - 1);
+          const ty = rows === 1 ? 0 : j / (rows - 1);
+          const p = rotatedPoint(localX + tx * rw - rw / 2, localY + ty * rh - rh / 2, angle);
+          addParticle(
+            p.x + jitter(radius * 0.005),
+            p.y + jitter(radius * 0.005),
+            color,
+            1.5,
+            delayBase + delaySpan * ((tx + ty) / 2) + Math.random() * 0.05,
+            group
+          );
+        }
+      }
+    }
+
+    function pointLotusPetals() {
+      const petals = 12;
+      for (let p = 0; p < petals; p += 1) {
+        const a = -Math.PI / 2 + p * Math.PI * 2 / petals;
+        for (let i = 0; i < 78; i += 1) {
+          const t = i / 77;
+          const side = i % 2 === 0 ? -1 : 1;
+          const length = radius * mix(0.22, 0.36, t);
+          const spread = Math.sin(t * Math.PI) * radius * 0.052 * side;
+          const local = rotatedPoint(spread, -length, a + Math.PI / 2);
+          addParticle(
+            local.x + jitter(radius * 0.005),
+            local.y + jitter(radius * 0.005),
+            "#f4eadc",
+            1.35,
+            0.24 + t * 0.16 + Math.random() * 0.04,
+            "lotus"
+          );
+        }
+      }
+    }
+
+    function pointPalace() {
+      const s = radius * 0.78;
+      const door = radius * 0.21;
+      const step = radius * 0.12;
+      const half = s / 2;
+      const path = [
+        [-half, -half],
+        [-door / 2, -half],
+        [-door / 2, -half - step],
+        [door / 2, -half - step],
+        [door / 2, -half],
+        [half, -half],
+        [half, -door / 2],
+        [half + step, -door / 2],
+        [half + step, door / 2],
+        [half, door / 2],
+        [half, half],
+        [door / 2, half],
+        [door / 2, half + step],
+        [-door / 2, half + step],
+        [-door / 2, half],
+        [-half, half],
+        [-half, door / 2],
+        [-half - step, door / 2],
+        [-half - step, -door / 2],
+        [-half, -door / 2],
+        [-half, -half]
+      ];
+
+      const colorBySide = (x1, y1, x2, y2) => {
+        if (Math.abs(y1 + half) < 1 || Math.abs(y2 + half) < 1) return palette.red;
+        if (Math.abs(x1 - half) < 1 || Math.abs(x2 - half) < 1) return palette.blue;
+        if (Math.abs(y1 - half) < 1 || Math.abs(y2 - half) < 1) return palette.yellow;
+        if (Math.abs(x1 + half) < 1 || Math.abs(x2 + half) < 1) return palette.green;
+        return palette.ink;
+      };
+
+      for (let layer = 0; layer < 3; layer += 1) {
+        const offset = (layer - 1) * radius * 0.032;
+        for (let i = 0; i < path.length - 1; i += 1) {
+          const [x1, y1] = path[i];
+          const [x2, y2] = path[i + 1];
+          const len = Math.hypot(x2 - x1, y2 - y1);
+          const count = Math.max(8, Math.round(len / (radius * 0.012)));
+          const color = layer === 1 ? colorBySide(x1, y1, x2, y2) : layer === 0 ? "#5f5b52" : "#efe6d7";
+          const nx = y2 === y1 ? 0 : Math.sign(y2 - y1) * offset;
+          const ny = x2 === x1 ? 0 : -Math.sign(x2 - x1) * offset;
+          pointLine(cx + x1 + nx, cy + y1 + ny, cx + x2 + nx, cy + y2 + ny, count, color, layer === 1 ? 2 : 1.25, 0.18 + layer * 0.08, 0.42, "wall");
+        }
+      }
+
+      pointRect(cx - radius * 0.48, cy - radius * 0.48, radius * 0.96, radius * 0.03, "#eee6d8", 0.11, 0.26, 0.12, "wall");
+      pointRect(cx - radius * 0.48, cy + radius * 0.45, radius * 0.96, radius * 0.03, "#eee6d8", 0.11, 0.26, 0.12, "wall");
+      pointRect(cx - radius * 0.48, cy - radius * 0.48, radius * 0.03, radius * 0.96, "#eee6d8", 0.11, 0.26, 0.12, "wall");
+      pointRect(cx + radius * 0.45, cy - radius * 0.48, radius * 0.03, radius * 0.96, "#eee6d8", 0.11, 0.26, 0.12, "wall");
+    }
+
+    function pointCentralWheel() {
+      const r1 = radius * 0.01;
+      const r2 = radius * 0.16;
+      const sectors = [
+        [-Math.PI / 2, 0, palette.red],
+        [0, Math.PI / 2, palette.blue],
+        [Math.PI / 2, Math.PI, palette.yellow],
+        [Math.PI, Math.PI * 1.5, palette.green]
+      ];
+      sectors.forEach(([a1, a2, color], index) => {
+        pointFilledArc(r1, r2, a1, a2, 15, 70, color, 0.08 + index * 0.03, 0.2, "center");
+      });
+      pointCircle(radius * 0.018, 45, "#f8f1e6", 2.2, 0.06, 0.08, "center");
+      pointCircle(radius * 0.17, 160, "#f8f1e6", 1.2, 0.18, 0.14, "center");
+    }
+
+    function pointDecorativeDots() {
+      pointCircle(radius * 0.96, 190, palette.dot, 1.1, 0.55, 0.18, "outer");
+      pointCircle(radius * 0.74, 220, palette.yellow, 1.1, 0.5, 0.18, "outer");
+      pointCircle(radius * 0.66, 210, "#f9f3e8", 1.05, 0.55, 0.14, "outer");
+      for (let i = 0; i < 8; i += 1) {
+        const a = i * Math.PI * 2 / 8 + Math.PI / 8;
+        pointCircleAt(cx + Math.cos(a) * radius * 0.83, cy + Math.sin(a) * radius * 0.83, radius * 0.034, 32, "#f4efe5", 1.4, 0.68 + i * 0.015, "outer");
+        pointCircleAt(cx + Math.cos(a) * radius * 0.83, cy + Math.sin(a) * radius * 0.83, radius * 0.019, 18, "#6b6a62", 1.0, 0.68 + i * 0.015, "outer");
+      }
+      for (let i = 0; i < 4; i += 1) {
+        const a = i * Math.PI / 2;
+        for (let j = 0; j < 4; j += 1) {
+          const d = radius * (0.22 + j * 0.028);
+          addParticle(cx + Math.cos(a) * d, cy + Math.sin(a) * d, i === 0 ? palette.red : i === 1 ? palette.blue : i === 2 ? palette.yellow : palette.green, 2.2, 0.42 + j * 0.03, "detail");
+        }
+      }
+    }
+
+    function pointCircleAt(x, y, r, count, color, size, delayBase, group) {
+      for (let i = 0; i < count; i += 1) {
+        const a = i / count * Math.PI * 2;
+        addParticle(x + Math.cos(a) * r + jitter(radius * 0.004), y + Math.sin(a) * r + jitter(radius * 0.004), color, size, delayBase + Math.random() * 0.06, group);
+      }
+    }
+
+    function generateMandala() {
+      particles = [];
+      pointFilledArc(radius * 0.79, radius * 0.87, -Math.PI * 0.98, -Math.PI * 0.52, 11, 96, palette.green, 0.55, 0.22, "outer");
+      pointFilledArc(radius * 0.79, radius * 0.87, -Math.PI * 0.48, -Math.PI * 0.02, 11, 96, palette.red, 0.55, 0.22, "outer");
+      pointFilledArc(radius * 0.79, radius * 0.87, Math.PI * 0.02, Math.PI * 0.48, 11, 96, palette.blue, 0.58, 0.22, "outer");
+      pointFilledArc(radius * 0.79, radius * 0.87, Math.PI * 0.52, Math.PI * 0.98, 11, 96, palette.yellow, 0.58, 0.22, "outer");
+      pointCircle(radius * 0.89, 420, "#f5eee2", 1.3, 0.48, 0.2, "outer");
+      pointCircle(radius * 0.77, 360, "#f5eee2", 1.2, 0.47, 0.18, "outer");
+      pointPalace();
+      pointLotusPetals();
+      pointCentralWheel();
+      pointDecorativeDots();
+      grainCount.textContent = particles.length.toLocaleString(currentLanguage === "en" ? "en" : "zh-CN");
+    }
+
+    function drawPaper(now) {
+      const glow = ctx.createRadialGradient(cx, cy, radius * 0.1, cx, cy, radius * 1.2);
+      glow.addColorStop(0, "rgba(255, 253, 246, 0.72)");
+      glow.addColorStop(0.58, "rgba(247, 238, 224, 0.18)");
+      glow.addColorStop(1, "rgba(225, 205, 178, 0)");
+      ctx.fillStyle = glow;
+      ctx.fillRect(0, 0, w, h);
+
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.strokeStyle = "rgba(143, 116, 83, 0.11)";
+      ctx.lineWidth = Math.max(1, radius * 0.003);
+      for (let r of [0.52, 0.69, 0.93]) {
+        ctx.beginPath();
+        ctx.arc(0, 0, radius * r, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      ctx.rotate(now * 0.00005);
+      ctx.fillStyle = "rgba(201, 153, 46, 0.65)";
+      for (let i = 0; i < 4; i += 1) {
+        ctx.save();
+        ctx.rotate(i * Math.PI / 2);
+        for (let j = 0; j < 3; j += 1) {
+          ctx.beginPath();
+          ctx.ellipse(0, -radius * 1.01 - j * 4, 2.2, 7, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+      ctx.restore();
+    }
+
+    function drawSweepBrush(progress) {
+      if (progress <= 0) return;
+      const x = mix(cx - radius * 0.96, cx + radius * 1.12, easeInOutCubic(progress));
+      ctx.save();
+      ctx.translate(x, cy + Math.sin(progress * Math.PI) * radius * 0.08);
+      ctx.rotate(-0.22 + progress * 0.18);
+      const grad = ctx.createLinearGradient(-radius * 0.12, 0, radius * 0.24, 0);
+      grad.addColorStop(0, "rgba(130, 92, 48, 0)");
+      grad.addColorStop(0.35, "rgba(146, 102, 52, 0.15)");
+      grad.addColorStop(1, "rgba(146, 102, 52, 0)");
+      ctx.fillStyle = grad;
+      ctx.fillRect(-radius * 0.25, -radius * 0.78, radius * 0.52, radius * 1.56);
+      ctx.strokeStyle = "rgba(122, 82, 40, 0.22)";
+      ctx.lineWidth = Math.max(1, radius * 0.004);
+      for (let i = -8; i <= 8; i += 1) {
+        ctx.beginPath();
+        ctx.moveTo(i * radius * 0.012, -radius * 0.64);
+        ctx.quadraticCurveTo(i * radius * 0.018 + radius * 0.06, 0, i * radius * 0.01, radius * 0.64);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function drawParticles(now) {
+      const clockNow = paused ? pausedAt : now;
+      const elapsed = clockNow - startedAt;
+      let buildT = clamp(elapsed / buildDuration, 0, 1);
+      let sweepT = 0;
+
+      if (phase === "sweep") {
+        sweepT = clamp((clockNow - sweepStart) / sweepDuration, 0, 1);
+      } else if (phase === "build" && elapsed > buildDuration + holdDuration) {
+        phase = "sweep";
+        sweepStart = clockNow;
+      }
+
+      const built = easeOutCubic(buildT);
+      const aliveCount = Math.round(particles.length * built * (1 - sweepT * 0.72));
+      grainCount.textContent = aliveCount.toLocaleString(currentLanguage === "en" ? "en" : "zh-CN");
+      progressBar.style.width = `${Math.round((phase === "sweep" ? 1 - sweepT : buildT) * 100)}%`;
+
+      if (phase === "build" && buildT < 0.98) {
+        setPhase("铺沙构筑中");
+      } else if (phase === "build") {
+        setPhase("坛城已成，静观片刻");
+      } else if (sweepT < 0.96) {
+        setPhase("扫除消散中");
+      } else {
+        setPhase("归于空白");
+      }
+
+      for (const p of particles) {
+        const localT = clamp((buildT - p.delay) / 0.32, 0, 1);
+        if (localT <= 0 && sweepT <= 0) continue;
+
+        const arrive = easeOutCubic(localT);
+        let x = mix(p.sx, p.x, arrive);
+        let y = mix(p.sy, p.y, arrive);
+        let alpha = arrive;
+        let size = p.size;
+
+        if (sweepT > 0) {
+          const front = clamp((sweepT - (p.ox - (cx - radius)) / (radius * 2.2) * 0.42) / 0.58, 0, 1);
+          const e = easeInOutCubic(front);
+          x = mix(x, p.ox + p.driftX * p.sweepForce, e);
+          y = mix(y, p.oy + p.driftY * p.sweepForce + Math.sin(e * Math.PI) * radius * 0.08, e);
+          alpha = arrive * (1 - e * 0.86);
+          size = p.size * (1 - e * 0.15);
+        } else {
+          x += Math.sin(clockNow * 0.0014 + p.seed) * 0.24;
+          y += Math.cos(clockNow * 0.0012 + p.seed) * 0.2;
+        }
+
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(x, y, size, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+      drawSweepBrush(sweepT);
+
+      if (phase === "sweep" && sweepT >= 1) {
+        setTimeout(() => {
+          if (phase === "sweep") restart();
+        }, 800);
+        phase = "done";
+      }
+    }
+
+    function render(now) {
+      ctx.clearRect(0, 0, w, h);
+      drawPaper(now);
+      drawParticles(now);
+      rafId = requestAnimationFrame(render);
+    }
+
+    function resize() {
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      w = Math.floor(window.innerWidth);
+      h = Math.floor(window.innerHeight);
+      canvas.width = Math.floor(w * dpr);
+      canvas.height = Math.floor(h * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      cx = w * 0.56;
+      cy = h * 0.51;
+      if (w < 760) {
+        cx = w * 0.5;
+        cy = h * 0.53;
+      }
+      radius = Math.min(w * 0.39, h * 0.43, 355);
+      if (w < 760) radius = Math.min(w * 0.44, h * 0.34, 250);
+      generateMandala();
+    }
+
+    function restart() {
+      phase = "build";
+      paused = false;
+      pauseBtn.textContent = tr("暂停");
+      startedAt = performance.now();
+      sweepStart = 0;
+      progressBar.style.width = "0%";
+      generateMandala();
+    }
+
+    function sweepNow() {
+      phase = "sweep";
+      paused = false;
+      pauseBtn.textContent = tr("暂停");
+      sweepStart = performance.now();
+    }
+
+    function togglePause() {
+      if (paused) {
+        const delta = performance.now() - pausedAt;
+        startedAt += delta;
+        if (sweepStart) sweepStart += delta;
+        paused = false;
+        pauseBtn.textContent = tr("暂停");
+      } else {
+        pausedAt = performance.now();
+        paused = true;
+        pauseBtn.textContent = tr("继续");
+      }
+    }
+
+    replayBtn.addEventListener("click", restart);
+    sweepBtn.addEventListener("click", sweepNow);
+    pauseBtn.addEventListener("click", togglePause);
+    window.addEventListener("resize", resize);
+
+    resize();
+    restart();
+    cancelAnimationFrame(rafId);
+    rafId = requestAnimationFrame(render);
+  </script>
+</body>
+</html>
